@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PathPilot: your AI career companion</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mu:#5d6578;--ac:#4f46e5;--ac2:#e0e7ff;--bd:#e2e5ee;--ok:#16a34a;--wr:#d97706;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10131c;--card:#181c28;--tx:#eceef6;--mu:#98a1b8;--ac:#8b86ff;--ac2:#25285a;--bd:#2a2f40;--ok:#4ade80;--wr:#fbbf24;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10131c;--card:#181c28;--tx:#eceef6;--mu:#98a1b8;--ac:#8b86ff;--ac2:#25285a;--bd:#2a2f40;--ok:#4ade80;--wr:#fbbf24;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:0 0 8px}h3{font-size:15px;margin:0 0 4px}
+.sub{color:var(--mu);margin:0 0 14px}
+nav{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px}
+nav button{white-space:nowrap;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:999px;cursor:pointer;font:inherit}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--bd);border-radius:999px;padding:5px 12px;cursor:pointer;background:var(--bg);color:var(--tx);font:inherit}
+.chip.on{background:var(--ac2);border-color:var(--ac);color:var(--ac)}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;margin-top:12px}
+.btn:disabled{opacity:.5}.btn.g{background:var(--ac2);color:var(--ac)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:6px;background:var(--ac2);color:var(--ac);margin:2px 4px 2px 0}
+.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin:6px 0 12px}.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.row{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--bd)}.row:first-child{border-top:0}
+.row input[type=checkbox]{width:auto;margin-top:4px}.done span{text-decoration:line-through;color:var(--mu)}
+.fit{float:right;font-weight:700;color:var(--ok)}
+.chat{max-height:50vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.m{padding:9px 12px;border-radius:12px;max-width:88%;white-space:pre-wrap}.m.u{align-self:flex-end;background:var(--ac);color:#fff}.m.a{background:var(--ac2)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:560px){.g2{grid-template-columns:1fr}}
+.dl{font-size:12px;font-weight:700}.late{color:var(--wr)}
+.hide{display:none}.err{color:var(--wr);margin-top:8px}
+</style></head><body><div class="w">
+<h1>🧭 PathPilot</h1>
+<p class="sub">From career confusion to career clarity. Tell us about you; we plan, track and keep guiding.</p>
+<nav id="nav"></nav>
+<div id="v"></div>
+</div>
+<script>
+const TABS=[["me","1 · About you"],["map","2 · Roadmap"],["wk","3 · This week"],["op","4 · Opportunities"],["mt","5 · AI mentor"]];
+const INT=["Coding","AI / ML","Web & apps","Data","Electronics","Cybersecurity","Design","Business","Research","Core engineering"];
+let S={tab:"me",year:"1st year B.Tech",ints:[],skills:"",goal:"",plan:null,done:{},ops:[],chat:[]};
+try{const x=localStorage.getItem("pp");if(x)S=Object.assign(S,JSON.parse(x))}catch(e){}
+const save=()=>{try{localStorage.setItem("pp",JSON.stringify(S))}catch(e){}};
+let sample=null;
+(async()=>{try{sample=await claude.use("sample")}catch(e){}render()})();
+const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const ctx=()=>`Student: ${S.year}. Interests: ${S.ints.join(", ")||"not sure"}. Skills: ${S.skills||"none yet"}. Goal: ${S.goal||"undecided"}. Context: Indian engineering student; recommend realistic, India-relevant paths, free resources first.`;
+function nav(){const n=document.getElementById("nav");n.textContent="";TABS.forEach(([k,l])=>{const b=h("button",S.tab==k?"on":"",l);b.onclick=()=>{S.tab=k;save();render()};n.appendChild(b)})}
+function render(){nav();const v=document.getElementById("v");v.textContent="";({me:vMe,map:vMap,wk:vWk,op:vOp,mt:vMt})[S.tab](v)}
+function needPlan(v){const c=h("div","c");c.appendChild(h("p","","Build your plan first in “About you”."));const b=h("button","btn","Go to About you");b.onclick=()=>{S.tab="me";render()};c.appendChild(b);v.appendChild(c)}
+function vMe(v){
+ const c=h("div","c");c.appendChild(h("h2","","Who are you right now?"));
+ c.appendChild(h("label","","Stage"));const s=h("select");["Class 10","Intermediate (11-12)","1st year B.Tech","2nd year B.Tech","3rd year B.Tech","Final year B.Tech"].forEach(o=>{const op=h("option","",o);if(o==S.year)op.selected=true;s.appendChild(op)});s.onchange=()=>{S.year=s.value;save()};c.appendChild(s);
+ c.appendChild(h("label","","What excites you? (pick any)"));const ch=h("div","chips");INT.forEach(i=>{const b=h("button","chip"+(S.ints.includes(i)?" on":""),i);b.onclick=()=>{S.ints=S.ints.includes(i)?S.ints.filter(x=>x!=i):[...S.ints,i];save();b.classList.toggle("on")};ch.appendChild(b)});c.appendChild(ch);
+ c.appendChild(h("label","","Skills you already have"));const k=h("input");k.placeholder="e.g. Python basics, C, HTML";k.value=S.skills;k.oninput=()=>{S.skills=k.value;save()};c.appendChild(k);
+ c.appendChild(h("label","","Your goal or confusion, in your own words"));const g=h("textarea");g.rows=3;g.placeholder="e.g. I don't know what to choose. I want a good internship by next summer.";g.value=S.goal;g.oninput=()=>{S.goal=g.value;save()};c.appendChild(g);
+ const b=h("button","btn","✨ Build my career plan");const er=h("div","err");
+ b.onclick=async()=>{if(!sample){er.textContent="AI is unavailable in this view. Open the page signed in to claude.ai.";return}
+  b.disabled=true;b.textContent="Thinking about your path…";er.textContent="";
+  try{const r=await sample.json(`${ctx()}\nReturn ONLY JSON, no markdown: {"careers":[{"title":"","why":"one sentence tied to this student","fit":0-100,"alt":"one alternative path"}] (3 items),"roadmap":[{"phase":"e.g. Months 1-2","goal":"","skills":["",""],"project":"","cert":"free resource or certification"}] (4 items),"week":[{"task":"specific, doable in 1-3 hours","type":"learn|build|apply|network"}] (6 items)}`);
+   S.plan=r;S.done={};S.tab="map";save();render()}catch(e){er.textContent="Could not build the plan ("+(e&&e.code||"error")+"). Try again.";b.disabled=false;b.textContent="✨ Build my career plan"}};
+ c.appendChild(b);c.appendChild(er);v.appendChild(c)}
+function vMap(v){if(!S.plan)return needPlan(v);
+ const c=h("div","c");c.appendChild(h("h2","","Careers that fit you"));
+ (S.plan.careers||[]).forEach(x=>{const d=h("div","row");const w=h("div");const f=h("span","fit",(x.fit||"")+"%");w.appendChild(f);w.appendChild(h("h3","",x.title));w.appendChild(h("div","",x.why));w.appendChild(h("div","dl","Alternative: "+(x.alt||"")));d.appendChild(w);d.style.display="block";c.appendChild(d)});v.appendChild(c);
+ const r=h("div","c");r.appendChild(h("h2","","Your roadmap"));
+ (S.plan.roadmap||[]).forEach((p,i)=>{const d=h("div","row");d.style.display="block";d.appendChild(h("h3","",(i+1)+". "+p.phase+": "+p.goal));const t=h("div");(p.skills||[]).forEach(s=>t.appendChild(h("span","tag",s)));d.appendChild(t);d.appendChild(h("div","","🛠 Project: "+p.project));d.appendChild(h("div","","📚 "+p.cert));r.appendChild(d)});v.appendChild(r)}
+function vWk(v){if(!S.plan)return needPlan(v);
+ const W=S.plan.week||[],n=W.filter((_,i)=>S.done[i]).length,c=h("div","c");
+ c.appendChild(h("h2","","Your action plan for this week"));c.appendChild(h("div","dl",n+" of "+W.length+" done"));
+ const bar=h("div","bar"),i2=h("i");i2.style.width=(W.length?n/W.length*100:0)+"%";bar.appendChild(i2);c.appendChild(bar);
+ W.forEach((t,i)=>{const r=h("label","row"+(S.done[i]?" done":""));r.style.fontWeight="400";r.style.margin="0";const cb=h("input");cb.type="checkbox";cb.checked=!!S.done[i];cb.onchange=()=>{S.done[i]=cb.checked;save();render()};r.appendChild(cb);const s=h("span","","");s.appendChild(h("span","tag",t.type));s.appendChild(document.createTextNode(" "+t.task));r.appendChild(s);c.appendChild(r)});
+ const b=h("button","btn","🔁 Plan next week from my progress"),er=h("div","err");
+ b.onclick=async()=>{if(!sample)return;b.disabled=true;b.textContent="Re-planning…";
+  const dn=W.filter((_,i)=>S.done[i]).map(x=>x.task),sk=W.filter((_,i)=>!S.done[i]).map(x=>x.task);
+  try{const r=await sample.json(`${ctx()}\nLast week completed: ${JSON.stringify(dn)}. Not completed: ${JSON.stringify(sk)}. Build next week's plan, carrying over important unfinished items, raising difficulty if they did well. Return ONLY JSON: {"week":[{"task":"","type":"learn|build|apply|network"}] (6 items)}`);
+   S.plan.week=r.week;S.done={};save();render()}catch(e){er.textContent="Could not re-plan. Try again.";b.disabled=false;b.textContent="🔁 Plan next week from my progress"}};
+ c.appendChild(b);c.appendChild(er);v.appendChild(c)}
+function vOp(v){
+ const c=h("div","c");c.appendChild(h("h2","","Hackathons, internships, scholarships"));c.appendChild(h("p","sub","Track what you find. We sort by deadline."));
+ const f=h("div","g2"),t=h("input");t.placeholder="Name (e.g. Smart India Hackathon)";const ty=h("select");["Hackathon","Internship","Scholarship","Workshop","Job"].forEach(o=>ty.appendChild(h("option","",o)));const d=h("input");d.type="date";const st=h("select");["Interested","Applied","Selected","Missed"].forEach(o=>st.appendChild(h("option","",o)));
+ [t,ty,d,st].forEach(x=>f.appendChild(x));c.appendChild(f);
+ const b=h("button","btn","Add");b.onclick=()=>{if(!t.value.trim())return;S.ops.push({n:t.value.trim(),t:ty.value,d:d.value,s:st.value});save();render()};c.appendChild(b);v.appendChild(c);
+ const l=h("div","c");if(!S.ops.length)l.appendChild(h("p","sub","Nothing tracked yet."));
+ [...S.ops].map((o,i)=>({o,i})).sort((a,b)=>(a.o.d||"9")<(b.o.d||"9")?-1:1).forEach(({o,i})=>{
+  const r=h("div","row"),w=h("div");w.style.flex="1";w.appendChild(h("h3","",o.n));
+  const days=o.d?Math.ceil((new Date(o.d)-new Date().setHours(0,0,0,0))/864e5):null;
+  const m=h("div","dl"+(days!==null&&days<=3&&days>=0?" late":""),o.t+" · "+o.s+(days===null?"":days<0?" · deadline passed":days==0?" · due today":" · "+days+" days left"));w.appendChild(m);r.appendChild(w);
+  const s=h("select");["Interested","Applied","Selected","Missed"].forEach(x=>{const p=h("option","",x);if(x==o.s)p.selected=true;s.appendChild(p)});s.style.width="auto";s.onchange=()=>{S.ops[i].s=s.value;save();render()};r.appendChild(s);
+  const x=h("button","chip","✕");x.onclick=()=>{S.ops.splice(i,1);save();render()};r.appendChild(x);l.appendChild(r)});v.appendChild(l)}
+function vMt(v){
+ const c=h("div","c");c.appendChild(h("h2","","Ask your AI mentor anything"));
+ const log=h("div","chat");const draw=()=>{log.textContent="";if(!S.chat.length)log.appendChild(h("div","m a","Hi! Ask me about streams, skills, projects, internships, or how to start. No question is too basic."));S.chat.forEach(m=>log.appendChild(h("div","m "+(m.role=="user"?"u":"a"),m.content)));log.scrollTop=log.scrollHeight};draw();c.appendChild(log);
+ const i=h("input");i.placeholder="e.g. Should I learn web dev or AI first?";const b=h("button","btn","Send");b.style.marginTop="8px";const er=h("div","err");
+ const go=async()=>{const q=i.value.trim();if(!q||!sample){if(!sample)er.textContent="AI is unavailable in this view.";return}
+  i.value="";S.chat.push({role:"user",content:q});S.chat.push({role:"assistant",content:"Thinking…"});draw();b.disabled=true;
+  const hist=S.chat.slice(0,-1).slice(-10).map(m=>({...m}));hist[hist.length-1].content=`You are a warm, practical career mentor for students. Be concise (under 150 words), give concrete next steps, be honest about trade-offs, and let the student make the decisions. ${ctx()}\n\nStudent question: ${q}`;
+  try{const r=await sample(hist,{cache:false,onText:({text})=>{S.chat[S.chat.length-1].content=text;draw()}});S.chat[S.chat.length-1].content=r.text}catch(e){S.chat[S.chat.length-1].content="Sorry, I couldn’t answer just now. Please try again."}
+  b.disabled=false;save();draw()};
+ b.onclick=go;i.onkeydown=e=>{if(e.key=="Enter")go()};c.appendChild(i);c.appendChild(b);c.appendChild(er);v.appendChild(c)}
+render();
+</script></body></html>
